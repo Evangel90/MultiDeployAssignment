@@ -48,6 +48,7 @@ contract SMS{
     event studentRegistered(address indexed student, uint indexed feePaid);
     event staffRegistered(address indexed staff);
     event staffPaid(address indexed staff, uint indexed amountPaid);
+    event studentExpelled(address indexed student);
 
     constructor(address _token, address _admin){
         token = IERC20(_token);
@@ -67,7 +68,7 @@ contract SMS{
         return staffsAddress;
     }
 
-    function register(uint256 amount, uint8 studentLevel) public payable returns(bool) {
+    function registerStudent(uint256 amount, uint8 studentLevel) public payable returns(bool) {
         require(token.allowance(msg.sender, address(this)) >= amount, "Allowance not sufficient");
         require(amount == schoolFeesPerLevel[studentLevel], "Not appropriate fee for level");
         require(!registeredStudents[msg.sender].feePaid, "Student already registered");
@@ -83,6 +84,24 @@ contract SMS{
         studentsAddress.push(msg.sender);
 
         emit studentRegistered(msg.sender, amount);
+
+        return true;
+    }
+
+    function expelStudent(address student) public returns(bool) {
+        require(msg.sender == admin, "Unauthorized");
+        require(registeredStudents[student].feePaid, "Student not registered");
+
+        for(uint i = 0; i < studentsAddress.length; i++){
+            if(studentsAddress[i] == student){
+                studentsAddress[i] = studentsAddress[studentsAddress.length - 1];
+                studentsAddress.pop();
+                break;
+            }
+        }
+        delete registeredStudents[student];
+
+        emit studentExpelled(student);
 
         return true;
     }
