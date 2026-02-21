@@ -36,6 +36,7 @@ contract SMS{
     struct Staff{
         address staffAddress;
         bool salaryPaid;
+        bool suspended;
     }
 
     mapping (uint64 => uint256) public schoolFeesPerLevel;
@@ -58,6 +59,11 @@ contract SMS{
         schoolFeesPerLevel[200] = 1000;
         schoolFeesPerLevel[300] = 1500;
         schoolFeesPerLevel[400] = 2000;
+    }
+
+    modifier onlyOwner() {
+        require(msg.sender == admin, "Unauthorized");
+        _;
     }
 
     function getAllStudents() external view returns(address[] memory) {
@@ -88,8 +94,7 @@ contract SMS{
         return true;
     }
 
-    function expelStudent(address student) public returns(bool) {
-        require(msg.sender == admin, "Unauthorized");
+    function expelStudent(address student) public onlyOwner returns(bool) {
         require(registeredStudents[student].feePaid, "Student not registered");
 
         for(uint i = 0; i < studentsAddress.length; i++){
@@ -106,8 +111,7 @@ contract SMS{
         return true;
     }
 
-    function registerStaff(address _staff) public returns(bool) {
-        require(msg.sender == admin, "Unauthorized");
+    function registerStaff(address _staff) public onlyOwner returns(bool) {
         require(registeredStaffs[_staff].staffAddress == address(0), "already registered");
 
         Staff memory staff;
@@ -120,9 +124,28 @@ contract SMS{
         return true;
     }
 
-    function payStaff(uint amount, address staff) public returns(bool) {
+    function suspendStaff(address staff) public onlyOwner returns(bool) {
+        require(registeredStaffs[staff].staffAddress != address(0), "Staff not registered");
+
+        registeredStaffs[staff].suspended = true;
+
+        return true;
+    }
+
+    function unSuspendStaff(address staff) public onlyOwner returns(bool) {
+        require(registeredStaffs[staff].staffAddress != address(0), "Staff not registered");
+        require(registeredStaffs[staff].suspended, "Staff not suspended");
+
+        registeredStaffs[staff].suspended = false;
+
+        return true;
+    }
+
+
+    function payStaff(uint amount, address staff) public onlyOwner returns(bool) {
         require(token.balanceOf(address(this)) >= amount, "Insufficient token balance");
         require(!registeredStaffs[staff].salaryPaid, "Not eligible for payment");
+        require(!registeredStaffs[staff].suspended, "Staff is suspended");
 
         registeredStaffs[staff].salaryPaid = true;
         token.transfer(staff, amount);
