@@ -7,14 +7,13 @@ import {SMS} from "../src/SMS.sol";
 import {Todo} from "../src/Todo.sol";
 import {SaveEther} from "../src/SaveEther.sol";
 import {SaveAsset} from "../src/SaveAsset.sol";
- 
 
 contract DeployScript is Script {
-        ERC20 public token;
-        SMS public sms;
-        Todo public todo;
-        SaveEther public saveEther;
-        SaveAsset public saveAsset;
+    ERC20 public token;
+    SMS public sms;
+    Todo public todo;
+    SaveEther public saveEther;
+    SaveAsset public saveAsset;
 
     function run() public {
         vm.startBroadcast();

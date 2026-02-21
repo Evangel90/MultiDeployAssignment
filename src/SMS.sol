@@ -22,36 +22,36 @@ interface IERC20 {
     function allowance(address _owner, address _spender) external view returns (uint256 remaining);
 }
 
-contract SMS{
+contract SMS {
     IERC20 token;
     address admin;
 
-    struct Student{
+    struct Student {
         address studentAddress;
         uint8 level;
         bool feePaid;
         uint256 paymentTimestamp;
     }
 
-    struct Staff{
+    struct Staff {
         address staffAddress;
         bool salaryPaid;
         bool suspended;
     }
 
-    mapping (uint64 => uint256) public schoolFeesPerLevel;
-    mapping (address => Student) public registeredStudents;
-    mapping (address => Staff) public registeredStaffs;
+    mapping(uint64 => uint256) public schoolFeesPerLevel;
+    mapping(address => Student) public registeredStudents;
+    mapping(address => Staff) public registeredStaffs;
 
     address[] private studentsAddress;
     address[] private staffsAddress;
 
-    event studentRegistered(address indexed student, uint indexed feePaid);
+    event studentRegistered(address indexed student, uint256 indexed feePaid);
     event staffRegistered(address indexed staff);
-    event staffPaid(address indexed staff, uint indexed amountPaid);
+    event staffPaid(address indexed staff, uint256 indexed amountPaid);
     event studentExpelled(address indexed student);
 
-    constructor(address _token, address _admin){
+    constructor(address _token, address _admin) {
         token = IERC20(_token);
         admin = _admin;
 
@@ -66,15 +66,15 @@ contract SMS{
         _;
     }
 
-    function getAllStudents() external view returns(address[] memory) {
+    function getAllStudents() external view returns (address[] memory) {
         return studentsAddress;
     }
 
-    function getAllStaff() external view returns(address[] memory) {
+    function getAllStaff() external view returns (address[] memory) {
         return staffsAddress;
     }
 
-    function registerStudent(uint256 amount, uint8 studentLevel) public payable returns(bool) {
+    function registerStudent(uint256 amount, uint8 studentLevel) public payable returns (bool) {
         require(token.allowance(msg.sender, address(this)) >= amount, "Allowance not sufficient");
         require(amount == schoolFeesPerLevel[studentLevel], "Not appropriate fee for level");
         require(!registeredStudents[msg.sender].feePaid, "Student already registered");
@@ -94,11 +94,11 @@ contract SMS{
         return true;
     }
 
-    function expelStudent(address student) public onlyOwner returns(bool) {
+    function expelStudent(address student) public onlyOwner returns (bool) {
         require(registeredStudents[student].feePaid, "Student not registered");
 
-        for(uint i = 0; i < studentsAddress.length; i++){
-            if(studentsAddress[i] == student){
+        for (uint256 i = 0; i < studentsAddress.length; i++) {
+            if (studentsAddress[i] == student) {
                 studentsAddress[i] = studentsAddress[studentsAddress.length - 1];
                 studentsAddress.pop();
                 break;
@@ -111,7 +111,7 @@ contract SMS{
         return true;
     }
 
-    function registerStaff(address _staff) public onlyOwner returns(bool) {
+    function registerStaff(address _staff) public onlyOwner returns (bool) {
         require(registeredStaffs[_staff].staffAddress == address(0), "already registered");
 
         Staff memory staff;
@@ -124,7 +124,7 @@ contract SMS{
         return true;
     }
 
-    function suspendStaff(address staff) public onlyOwner returns(bool) {
+    function suspendStaff(address staff) public onlyOwner returns (bool) {
         require(registeredStaffs[staff].staffAddress != address(0), "Staff not registered");
 
         registeredStaffs[staff].suspended = true;
@@ -132,7 +132,7 @@ contract SMS{
         return true;
     }
 
-    function unSuspendStaff(address staff) public onlyOwner returns(bool) {
+    function unSuspendStaff(address staff) public onlyOwner returns (bool) {
         require(registeredStaffs[staff].staffAddress != address(0), "Staff not registered");
         require(registeredStaffs[staff].suspended, "Staff not suspended");
 
@@ -141,8 +141,7 @@ contract SMS{
         return true;
     }
 
-
-    function payStaff(uint amount, address staff) public onlyOwner returns(bool) {
+    function payStaff(uint256 amount, address staff) public onlyOwner returns (bool) {
         require(token.balanceOf(address(this)) >= amount, "Insufficient token balance");
         require(!registeredStaffs[staff].salaryPaid, "Not eligible for payment");
         require(!registeredStaffs[staff].suspended, "Staff is suspended");
@@ -151,11 +150,10 @@ contract SMS{
         token.transfer(staff, amount);
 
         emit staffPaid(staff, amount);
-        
+
         return true;
     }
 
-    receive() external payable{}
+    receive() external payable {}
     fallback() external {}
-
 }
