@@ -20,10 +20,10 @@ contract DeployScript is Script {
         vm.startBroadcast();
 
         token = new ERC20();
-        sms = new SMS(address(token), msg.sender);
+        sms = new SMS(0x537913591544845d6Ce30e7194215f15A6410722, msg.sender);
         todo = new Todo();
         saveEther = new SaveEther();
-        saveAsset = new SaveAsset(address(token));
+        saveAsset = new SaveAsset(0x537913591544845d6Ce30e7194215f15A6410722);
 
         vm.stopBroadcast();
     }
